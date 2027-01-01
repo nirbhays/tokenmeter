@@ -15,6 +15,7 @@ setup(
         "Issues": "https://github.com/tokenmeter/tokenmeter/issues",
     },
     packages=find_packages(),
+    entry_points={"console_scripts": ["tokenmeter=tokenmeter.cli:main"]},
     python_requires=">=3.9",
     install_requires=[
         "httpx>=0.25.0",

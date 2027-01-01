@@ -162,6 +162,8 @@ print(f"Provider: {response.tm_provider}")      # openai
 print(f"Latency: {response.tm_latency_ms}ms")   # 245ms
 ```
 
+The Python SDK also includes [CSV and JSON exports](sdks/python/README.md#export-dashboard-requests) for reconciling requested models, routed models and token estimates.
+
 ### 2. Node.js SDK
 
 ```bash

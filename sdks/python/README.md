@@ -76,6 +76,29 @@ response = client.chat.completions.create(
 )
 ```
 
+## Export dashboard requests
+
+Set `TOKENMETER_API_KEY` for your dashboard and `TOKENMETER_BASE_URL` for your proxy. The export command requires a TokenMeter key even when `OPENAI_API_KEY` is set.
+
+```sh
+tokenmeter export --format csv --period 7d --team search > search.csv
+tokenmeter export --format json --provider openai > requests.json
+```
+
+The default period is `24h`. Other choices are `1h`, `7d`, `30d` and `90d`. Filter by `--team`, `--feature`, `--provider` or `--model` (the routed model). The current dashboard keeps recent requests in memory and returns at most 100 rows. If the summary counts more requests than it returns, the CLI exits with an error before writing any rows. Narrow the period or filters and retry.
+
+Each row includes the requested and routed model, token counts, estimated `cost_usd`, status and cache flag. API key IDs, error text and request metadata stay out of the export. CSV prefixes formula-like text with an apostrophe. JSON preserves the original values.
+
+For an optional price comparison, use the model that served each request. This [jq](https://jqlang.org/) example selects successful, non-streaming OpenAI requests and drops proxy cache hits. Use it only for text traffic you know had **no provider prompt caching**. The dashboard's `cached` flag cannot tell you how many input tokens the provider discounted.
+
+```sh
+jq '{requests: [.[] | select(.provider == "openai" and .status == "success"
+  and .cached == false and .stream == false and .total_tokens > 0)
+  | {model: .routed_model, input: .prompt_tokens, output: .completion_tokens}]}' requests.json > usage.json
+```
+
+The sample omits TokenMeter's cost estimates so a pricing tool can apply its own rates. For example, [reduce-ai-costs](https://github.com/cheaper-inference/reduce-ai-costs) compares list prices with Cheaper Inference's rates. To work offline with a local catalog snapshot, run `reduce-ai-costs --usage usage.json --catalog prices.json` in a directory containing only those files. The CLI also scans the working directory.
+
 ## Configuration
 
 | Environment Variable | Default | Description |
